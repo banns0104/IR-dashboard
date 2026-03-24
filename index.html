@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AboutFishing · IR Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f7f7f7;--w:#fff;--b:#e5e5e5;--bl:#f0f0f0;--t:#111;--s:#555;--m:#999;--a:#2563eb;--ad:#eff6ff;--r:#dc2626;--g:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--t)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+.wrap{display:flex;min-height:100vh}
+.side{width:164px;background:var(--w);border-right:1px solid var(--b);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100}
+.logo{padding:14px 12px;border-bottom:1px solid var(--b)}.logo h1{font-size:13px;font-weight:800;letter-spacing:-.5px}.logo p{font-size:8px;color:var(--m);margin-top:2px}
+.nav{flex:1;padding:8px 5px;display:flex;flex-direction:column;gap:1px}
+.nav button{display:block;width:100%;text-align:left;padding:7px 10px;border:none;border-radius:5px;cursor:pointer;font-size:11px;color:var(--s);background:0;transition:.15s;font-family:inherit}
+.nav button.on{font-weight:600;color:var(--t);background:var(--bg)}.nav button:hover{background:var(--bl)}
+.foot{padding:8px 12px;border-top:1px solid var(--b);font-size:7px;color:var(--m);line-height:1.5}
+.main{margin-left:164px;flex:1;min-width:0}
+.top{background:var(--w);border-bottom:1px solid var(--b);padding:7px 18px;position:sticky;top:0;z-index:90;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.top h2{font-size:13px;font-weight:600}.top-l{display:flex;align-items:center;gap:6px}
+.ham{display:none;background:0;border:0;font-size:18px;cursor:pointer;color:var(--t);padding:0}
+.ctrls{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.pb{padding:4px 10px;border-radius:4px;border:1px solid var(--b);cursor:pointer;font-size:10px;background:var(--w);color:var(--m);transition:.15s;font-family:inherit}
+.pb.on{font-weight:600;color:var(--t);border-color:var(--a);background:var(--ad)}
+.di{padding:3px 5px;border:1px solid var(--b);border-radius:3px;font-size:9px;font-family:inherit;color:var(--t);width:100px}
+.cnt{padding:14px 18px;max-width:1220px}
+.g{display:grid;gap:7px;margin-bottom:10px}
+.g6{grid-template-columns:repeat(6,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}.g53{grid-template-columns:5fr 3fr}.g37{grid-template-columns:3fr 7fr}
+.k{padding:12px 11px;background:var(--w);border:1px solid var(--b);border-radius:6px;transition:border-color .2s}.k:hover{border-color:#ccc}.k.hl{border-left:3px solid var(--a)}
+.kl{font-size:8.5px;color:var(--m);font-weight:500;letter-spacing:.3px;margin-bottom:4px;display:flex;align-items:center;gap:3px}
+.kv{font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}.kv small{font-size:9px;font-weight:400;color:var(--s);margin-left:2px}
+.ks{font-size:8.5px;color:var(--s);margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ku{font-size:8.5px;font-weight:600}.ku.up{color:var(--g)}.ku.dn{color:var(--r)}
+.ib{width:12px;height:12px;border-radius:50%;background:#e8e8e8;color:var(--s);font-size:7px;font-weight:700;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}.ib:hover{background:var(--a);color:#fff}
+.cd{background:var(--w);border:1px solid var(--b);border-radius:6px;padding:12px 14px;margin-bottom:7px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:3px}
+.ct_{font-size:11px;font-weight:600;display:flex;align-items:center;gap:3px}.cr{font-size:8px;color:var(--m)}
+.cw{position:relative;height:200px}
+.tbl{width:100%;border-collapse:collapse;font-size:10px}.tbl th{padding:5px 6px;text-align:right;color:var(--m);font-weight:500;font-size:8.5px;border-bottom:1px solid var(--b);white-space:nowrap}.tbl th:first-child{text-align:left}
+.tbl td{padding:5px 6px;text-align:right;color:var(--s);border-bottom:1px solid var(--bl);white-space:nowrap}.tbl td:first-child{text-align:left;color:var(--t);font-weight:600}
+.br_{margin-bottom:5px}.brh{display:flex;justify-content:space-between;margin-bottom:2px;font-size:9px}.brh span:first-child{color:var(--s)}.brh span:last-child{font-weight:600}
+.brt{height:4px;background:var(--bl);border-radius:2px}.brf{height:100%;border-radius:2px;opacity:.55}
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:500;justify-content:center;align-items:center}.mo.open{display:flex}
+.md{background:var(--w);border-radius:10px;padding:22px 18px;max-width:420px;width:92%;max-height:80vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.md h3{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.mc{background:0;border:0;font-size:16px;cursor:pointer;color:var(--m)}
+.ms{margin-bottom:10px}.ms h4{font-size:9px;color:var(--a);font-weight:600;letter-spacing:.5px;margin-bottom:4px}.ms p{font-size:11px;color:var(--s);line-height:1.7}
+.tg{display:inline-block;padding:1px 6px;border-radius:3px;font-size:8px;font-weight:600;margin-right:3px}
+.tg-ga{background:#e8f5e9;color:#2e7d32}.tg-db{background:#fff3e0;color:#e65100}.tg-mn{background:#f3e5f5;color:#7b1fa2}.tg-cl{background:var(--ad);color:var(--a)}
+.ft{margin-top:14px;padding:7px 0;display:flex;justify-content:space-between;font-size:7px;color:var(--m);border-top:1px solid var(--b);flex-wrap:wrap;gap:4px}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:99}.ov.open{display:block}
+@media(max-width:768px){
+.side{transform:translateX(-100%);transition:transform .25s;box-shadow:4px 0 20px rgba(0,0,0,.1);width:200px;z-index:300}.side.open{transform:translateX(0)}.main{margin-left:0}.ham{display:block}
+.g6,.g5{grid-template-columns:repeat(2,1fr)}.g4,.g3,.g2,.g53,.g37{grid-template-columns:1fr}
+.top{padding:7px 10px}.cnt{padding:10px 8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="ov" id="ov" onclick="cs()"></div>
+<aside class="side" id="sb">
+<div class="logo"><h1>AboutFishing</h1><p>Investor Relations</p></div>
+<nav class="nav" id="nv"></nav>
+<div class="foot">주식회사 어바웃피싱<br>Confidential · 2026</div>
+</aside>
+<div class="main">
+<div class="top"><div class="top-l"><button class="ham" onclick="os()">☰</button><h2 id="pt"></h2></div><div class="ctrls" id="ctl"></div></div>
+<div class="cnt" id="cn"></div>
+</div>
+</div>
+<div class="mo" id="mo" onclick="cm(event)"><div class="md" id="mb" onclick="event.stopPropagation()"></div></div>
+
+<script>
+/* ── NAV ── */
+const S=[
+{id:'overview',l:'핵심 지표'},
+{id:'revenue',l:'매출 · GMV'},
+{id:'users',l:'사용자 · 리텐션'},
+{id:'economics',l:'유닛 이코노믹스'},
+{id:'marketplace',l:'공급 · 수요'},
+{id:'breakdown',l:'수익 구조'},
+];
+let cur='overview',per='monthly';
+
+/* ── HELPERS ── */
+const fmt=n=>{if(n==null)return'—';if(n>=1e8)return(n/1e8).toFixed(1)+'억';if(n>=1e7)return(n/1e7).toFixed(0)+'천만';if(n>=1e4)return(n/1e4).toFixed(0)+'만';return n.toLocaleString()};
+const fw=n=>{if(n==null)return'—';if(n>=1e8)return(n/1e8).toFixed(2)+'억원';if(n>=1e7)return(n/1e7).toFixed(1)+'천만원';if(n>=1e4)return(n/1e4).toFixed(0)+'만원';return n.toLocaleString()+'원'};
+const pc=n=>n==null?'—':(n*100).toFixed(1)+'%';
+const sm=a=>a.filter(v=>v!=null).reduce((s,v)=>s+v,0);
+const av=a=>{const f=a.filter(v=>v!=null);return f.length?sm(f)/f.length:null};
+const chg=(c,p)=>c!=null&&p?((c-p)/p*100).toFixed(1):null;
+const pd=()=>per==='daily';const pw=()=>per==='weekly';const pm=()=>per==='monthly';const py=()=>per==='yearly';
+const auL=()=>pd()?'DAU':pw()?'WAU':py()?'MAU':'MAU';
+
+/* ── METRIC INFO DB ── */
+const MI={
+gmv:{n:'GMV (총거래액)',s:'예약봇 (Google Chat)',tp:'mn',f:'예약 확정 결제액 합산',h:'마켓플레이스 최상위 지표. Series A 기준 월 5억~20억 GMV with 15~20% MoM 성장 필요.'},
+rev:{n:'Net Revenue',s:'샵바이+네이버+예약봇',tp:'db',f:'커머스 매출 + 예약수수료(GMV×3%) + 광고',h:'Agent 모델(K-IFRS 1115) 기준. 투자자는 GMV보다 Net Revenue 성장 추세를 중시.'},
+gmv_g:{n:'GMV 성장률',s:'계산',tp:'cl',f:'(당기-전기)/전기×100',h:'MoM 15~20%가 Series A 기준. WoW로도 추적하여 성장 모멘텀 확인.'},
+take:{n:'Take Rate',s:'계산',tp:'cl',f:'Net Revenue / (GMV+커머스) × 100',h:'현재 3%(예약). 광고·커머스 포함 Blended Take Rate 확대가 밸류에이션 핵심.'},
+mau:{n:'MAU/WAU/DAU',s:'GA4',tp:'ga',f:'기간별 활성 사용자 수',h:'GA4 활성 사용자. 기간 전환에 따라 DAU↔WAU↔MAU. BigQuery 연동 자동화 가능.'},
+dau_mau:{n:'Stickiness (DAU/MAU)',s:'GA4',tp:'ga',f:'DAU÷MAU×100',h:'O2O 평균 10~20%. 낚시 시즌성(3~11월) 반영 필요. 높을수록 습관적 사용.'},
+signup:{n:'신규 가입',s:'GA4+DB',tp:'ga',f:'sign_up 이벤트 수',h:'GA4 커스텀 이벤트. AOS/iOS/WEB 분리. DB created_at 교차 검증.'},
+ret:{n:'Retention',s:'GA4 코호트',tp:'ga',f:'Dn 재방문율',h:'D30 15%+가 목표. 앱/웹 분리 분석. 코호트 개선 추세가 투자자 핵심 관심사.'},
+churn:{n:'탈퇴·이탈',s:'DB',tp:'db',f:'기존탈퇴+당일탈퇴',h:'당일탈퇴율 59.9% 개선이 핵심 과제. 온보딩 개선으로 D1 리텐션 직결.'},
+ltv:{n:'LTV',s:'계산',tp:'cl',f:'ARPU×평균이용기간(월)',h:'현재 12M 추정치. 코호트 기반 정밀 산출 필요. 3:1+ LTV/CAC가 Series A 기준.'},
+cac:{n:'CAC',s:'계산',tp:'cl',f:'(마케팅+영업비)÷신규가입',h:'채널별 분리 필요: MMS/Meta/카카오/오가닉. Blended CAC 3,200원.'},
+ltv_cac:{n:'LTV/CAC',s:'계산',tp:'cl',f:'LTV÷CAC',h:'현재 5.6x. 3:1+ 기준 충족. 채널별 분리 시 오가닉 채널 LTV/CAC는 더 높을 것.'},
+arpu:{n:'ARPU',s:'계산',tp:'cl',f:'총매출÷활성사용자',h:'커머스+수수료+광고 합산 ÷ MAU. 기간별 자동 전환.'},
+arppu:{n:'ARPPU',s:'샵바이',tp:'db',f:'매출÷고유결제자수',h:'구매자 1인당 매출. 샵바이 결제 데이터 기반.'},
+aov:{n:'AOV (주문단가)',s:'샵바이',tp:'db',f:'매출÷주문건수',h:'자사몰 기준. 카테고리별 AOV 분석으로 업셀링 전략 수립.'},
+cr:{n:'구매 전환율',s:'GA4',tp:'ga',f:'purchase÷session×100',h:'GA4 커머스 퍼널. 현재 0.18~0.29%. 업계 대비 개선 여지 큼.'},
+repeat:{n:'재구매율',s:'샵바이',tp:'db',f:'2회+구매자÷전체구매자',h:'31일 이내 재구매 기준. 높을수록 Product-Market Fit 강함.'},
+vessel:{n:'등록 선박 (Supply)',s:'DB',tp:'db',f:'status=active 선박 수',h:'마켓플레이스 공급측. MoM 증가 추세가 투자자 관심.'},
+match:{n:'Match Rate',s:'예약봇',tp:'mn',f:'확정GMV÷신청GMV',h:'마켓플레이스 유동성 핵심. 60%+ 목표. Search-to-fill rate에 해당.'},
+density:{n:'Demand Density',s:'계산',tp:'cl',f:'월 예약건수÷등록선박수',h:'선박 1척당 월 예약 건수. 공급 대비 수요 밀도 = 네트워크 효과 지표.'},
+resp:{n:'응답 시간',s:'예약봇',tp:'mn',f:'신청→확정 평균 소요시간',h:'현재 ~2시간. 30분 이하가 목표. 자동확정 시스템 도입 필요.'},
+burn:{n:'Burn Rate',s:'회계',tp:'mn',f:'월 순현금유출',h:'월 고정비 ~6,700만. Runway 관리 핵심. 투자자는 18개월+ Runway 선호.'},
+runway:{n:'Runway',s:'계산',tp:'cl',f:'잔여 현금÷월 Burn Rate',h:'Series A 전 18개월+ Runway 확보가 이상적.'},
+rev_emp:{n:'Revenue per Employee',s:'계산',tp:'cl',f:'연매출÷직원수',h:'현재 ~26명 기준. 인당 매출 효율성 지표. 스타트업 평균과 비교.'},
+organic:{n:'Organic Ratio',s:'GA4',tp:'ga',f:'오가닉유입÷전체유입',h:'오가닉 비중이 높을수록 CAC 효율 좋음. UTM 태그 분석 기반.'},
+commerce:{n:'커머스 매출',s:'샵바이+네이버',tp:'db',f:'자사몰+스마트스토어(+VAT)',h:'채널별/카테고리별 분리 가능.'},
+booking:{n:'예약 수수료',s:'계산',tp:'cl',f:'확정GMV×3%',h:'Agent 모델 기준 순수익.'},
+ad:{n:'광고 매출',s:'DB',tp:'db',f:'선주 광고 상품 매출',h:'2026 목표 5.4억. 배너/리스팅/프리미엄 노출.'},
+tourn:{n:'대회 매출',s:'운영 트래커',tp:'mn',f:'참가비+스폰서+콘텐츠',h:'챔피언십 1회 ~3,420만. 연간 4회 → ~1.5억.'},
+roas:{n:'ROAS',s:'네이버 광고',tp:'db',f:'매출÷광고비',h:'스마트스토어 광고. 5x+ 유지 목표.'},
+gmv_ret:{n:'GMV Retention',s:'계산',tp:'cl',f:'전기 사용자의 당기 GMV÷전기 GMV',h:'마켓플레이스 건전성 핵심. 80%+가 Series A 기준. 코호트 분석 필요.'},
+nrr:{n:'Net Revenue Retention',s:'계산',tp:'cl',f:'기존고객 당기매출÷전기매출',h:'100%+ = 기존 고객만으로 성장. SaaS 120%+, 마켓플레이스 80%+ 기준.'},
+community:{n:'커뮤니티 활성도',s:'DB+GA4',tp:'ga',f:'조회수·활성사용자·체류시간',h:'네트워크 효과의 근거. UGC 생산자 비율 12%+ 목표.'},
+};
+
+function showM(k){const m=MI[k];if(!m)return;
+const tl={ga:'GA4',db:'DB',mn:'수동입력',cl:'계산'}[m.tp]||'';
+const tc='tg-'+{ga:'ga',db:'db',mn:'mn',cl:'cl'}[m.tp];
+document.getElementById('mb').innerHTML=`<h3>${m.n}<button class="mc" onclick="cm()">&times;</button></h3>
+<div class="ms"><h4>소스</h4><p><span class="tg ${tc}">${tl}</span>${m.s}</p></div>
+<div class="ms"><h4>계산</h4><p>${m.f}</p></div>
+<div class="ms"><h4>투자자 관점</h4><p>${m.h}</p></div>`;
+document.getElementById('mo').classList.add('open');}
+function cm(e){if(!e||e.target===e.currentTarget)document.getElementById('mo').classList.remove('open')}
+function os(){document.getElementById('sb').classList.add('open');document.getElementById('ov').classList.add('open')}
+function cs(){document.getElementById('sb').classList.remove('open');document.getElementById('ov').classList.remove('open')}
+const ib=k=>`<button class="ib" onclick="showM('${k}')">i</button>`;
+const kpi=(l,v,s,o={})=>`<div class="k ${o.hl?'hl':''}">`+
+`<div class="kl">${l}${o.m?ib(o.m):''}</div>`+
+`<div class="kv">${v}${o.u?'<small>'+o.u+'</small>':''}</div>`+
+`<div class="ks">${s||''}${o.ch!=null?`<span class="ku ${parseFloat(o.ch)>=0?'up':'dn'}">${parseFloat(o.ch)>=0?'↑':'↓'}${Math.abs(parseFloat(o.ch)).toFixed(1)}%</span>`:''}</div></div>`;
+const cd_=(t,c,o={})=>`<div class="cd"><div class="ch"><span class="ct_">${t}${o.m?ib(o.m):''}</span>${o.r?`<span class="cr">${o.r}</span>`:''}</div>${c}</div>`;
+const tbl=(h,r)=>`<div style="overflow-x:auto"><table class="tbl"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const bar_=(l,v,mx,cl='var(--t)')=>`<div class="br_"><div class="brh"><span>${l}</span><span>${v}</span></div><div class="brt"><div class="brf" style="width:${mx}%;background:${cl}"></div></div></div>`;
+const footer='<div class="ft"><span>Confidential · 투자 검토 전용</span><span>주식회사 어바웃피싱 · CPO 서현일</span></div>';
+
+/* ── CHARTS ── */
+let CH={};
+function dc(){Object.values(CH).forEach(c=>{try{c.destroy()}catch(e){}});CH={}}
+function mk(id,tp,lb,ds,yf,sk){requestAnimationFrame(()=>{
+const x=document.getElementById(id);if(!x)return;
+CH[id]=new Chart(x,{type:tp,data:{labels:lb,datasets:ds.map(d=>({label:d.l,data:d.d,backgroundColor:d.bg||'transparent',borderColor:d.bc||d.bg||'#111',borderWidth:d.bw||1.5,borderDash:d.da||[],borderRadius:d.br||0,pointRadius:d.pr??0,fill:!!d.fi,tension:.3,stack:d.sk,order:d.or||0,type:d.tp}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:ds.length>1,position:'top',labels:{font:{size:8},boxWidth:8,padding:5}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(yf?yf(c.raw):c.raw?.toLocaleString())}}},scales:{x:{grid:{display:false},ticks:{font:{size:8},color:'#999',maxRotation:45},stacked:!!sk},y:{grid:{color:'#f0f0f0'},ticks:{font:{size:8},color:'#999',callback:yf||undefined},stacked:!!sk}}}});
+});}
+
+/* ── DATA ── */
+const DY={l:['3/6','3/7','3/8','3/9','3/10','3/11','3/12','3/13','3/14','3/15','3/16','3/17','3/18','3/19','3/20','3/21','3/22'],
+ap:[994e3,1292e3,1830e3,2002e3,2110e3,4403e3,4105e3,2277e3,1950e3,1344e3,2670e3,3488e3,5277e3,5366e3,4427e3,3186e3,3548e3],
+cf:[778e3,408e3,1072e3,1678e3,1488e3,2657e3,2852e3,837e3,1006e3,776e3,2522e3,2304e3,3876e3,2697e3,3520e3,1208e3,1834e3],
+ct:[5,12,12,12,18,26,22,21,9,9,19,22,37,30,31,31,24]};
+
+const WK={l:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10'],
+rev:[3239580,2037800,3630960,3119320,5122200,8464380,5314530,9312490,8117460,12578910],
+ja:[1438150,1402200,2264860,418570,1918500,837000,1836190,3279950,881650,3237910],
+sm:[1801430,635600,1366100,2587450,3203700,7627380,3441550,6032540,7199900,9341000],
+wau:[10477,9602,9286,9395,6932,8707,9209,12713,19409,19920],
+su:[679,521,416,526,348,432,363,371,333,448],
+nw:[687,524,418,529,254,433,364,418,383,504],
+ex:[3685,3338,3334,3292,2583,3002,2993,4006,4800,4895],
+non:[6105,5740,5534,5574,4095,5272,5852,8289,14226,14521],
+ads:[0,0,16005,264813,240218,271524,292523,390181,530629,900757],
+od:[26,24,15,11,35,16,27,27,21,35],
+cr_pct:[.0025,.0025,.0016,.0012,.005,.0018,.0029,.0021,.0011,.0018],
+cart_pct:[.040,.051,.031,.039,.052,.051,.074,.029,.023,.028],
+arppu:[86003,65330,151737,70682,94629,61400,62869,131698,59631,98864],
+money_use:[null,null,null,null,null,null,null,null,null,null],
+contrib:[-740755,-1087710,-1105242,-832853,-757138,15854,-777101,174991,-334127,740493]};
+
+const MO={l:['1월','2월','3월'],
+rev:[14532880,28213600,null],ja:[6073050,7871640,null],sm:[8346530,20305170,null],
+mau:[29598,28662,39810],su:[2142,1514,781],
+nw:[2205,1568,1059],ex:[8978,8163,8313],non:[18415,18931,30438],
+ads:[280818,1194446,0],od:[79,90,null],churn:[4099,3800,null],
+tu:[{a:18613,i:1769,w:15717},{a:15655,i:1922,w:16608},{a:15735,i:1723,w:27936}],
+cr_pct:[.0027,.0031,null],arppu:[88223,101668,null],
+contrib:[-4093488,-1820689,null]};
+
+const YR={l:['2024','2025','2026E','2027E','2028E','2030E'],
+gmv:[0,4.5,21,80,180,540],rev:[8.2,12,24,54,100,250],
+mau:[22,38,62,150,350,1000],vs:[120,180,202,500,1000,2500],
+arpu:[0,2.6,3.2,5,8.5,15],take:[0,3,3,4,5,5]};
+
+const FW={s:['세션시작','상품조회','장바구니','주문진입','구매완료'],t:[9764,1611,65,29,16],e:[6542,1397,60,27,15],n:[3177,214,5,2,1]};
+const FM={s:['세션시작','상품조회','장바구니','주문진입','구매완료'],t:[27226,3765,228,107,49],e:[16166,3015,206,96,42],n:[10959,750,22,11,7]};
+
+/* ── RENDER ── */
+function render(){dc();const el=document.getElementById('cn');
+({overview:rOverview,revenue:rRevenue,users:rUsers,economics:rEconomics,marketplace:rMarketplace,breakdown:rBreakdown})[cur](el);}
+
+function rOverview(el){
+const bkGMV=sm(DY.cf); const commRev=sm(pw()?WK.rev:pm()?MO.rev:[]);
+const fee=Math.round(bkGMV*.03); const totalRev=commRev+fee;
+const au=pd()?null:pw()?WK.wau:pm()?MO.mau:YR.mau;
+const last=au?au[au.length-1]:null; const prev=au&&au.length>1?au[au.length-2]:null;
+const auCh=chg(last,prev);
+const lastRev=pw()?WK.rev[WK.rev.length-1]:pm()?MO.rev.filter(v=>v!=null).slice(-1)[0]:null;
+const prevRev=pw()?WK.rev[WK.rev.length-2]:pm()&&MO.rev.filter(v=>v!=null).length>1?MO.rev[0]:null;
+const revCh=chg(lastRev,prevRev);
+const lastSU=pw()?WK.su[WK.su.length-1]:pm()?MO.su[MO.su.length-1]:null;
+
+el.innerHTML=`
+<div class="g g6">
+${kpi('Total GMV',py()?'21억':fw(bkGMV),py()?'2026E 목표':'예약 17일 누적',{m:'gmv',hl:true})}
+${kpi('Net Revenue',py()?'24억':fw(totalRev),py()?'2026E 목표':'커머스+수수료',{m:'rev',hl:true,ch:revCh})}
+${kpi('Growth',revCh!=null?revCh+'%':'—',pw()?'WoW':'MoM',{m:'gmv_g',hl:true})}
+${kpi(auL(),py()?'62K→1M':last!=null?fmt(last)+'명':'—',py()?'2026→2030':'최신',{m:'mau',ch:auCh})}
+${kpi('Take Rate',py()?'3→5%':'3%','Blended 확대 전략',{m:'take'})}
+${kpi('LTV/CAC','5.6x','3:1+ 충족',{m:'ltv_cac',hl:true})}
+</div>
+<div class="g g6">
+${kpi('신규 가입',lastSU||'—',pw()?'최근 주':'최근 월',{m:'signup'})}
+${kpi('Supply','202척','등록 선박',{m:'vessel'})}
+${kpi('Match Rate','57.6%','예약 전환',{m:'match'})}
+${kpi('D30 Retention','15%','앱 기준',{m:'ret'})}
+${kpi('ARPU',py()?'3.2K→15K':'~2,800원','',{m:'arpu'})}
+${kpi('Burn Rate','6,700만','/월',{m:'burn'})}
+</div>
+<div class="g g53">
+${cd_(py()?'연도별 매출 · GMV':pw()?'주간 커머스 매출':'월간 커머스 매출',`<div class="cw"><canvas id="c1"></canvas></div>`,{m:'rev',r:py()?'단위: 억원':'자사몰+스마트스토어'})}
+${cd_(auL()+' 추이',`<div class="cw"><canvas id="c2"></canvas></div>`,{m:'mau'})}
+</div>
+${py()?cd_('Projection Table',tbl(
+['','2024','2025','2026E','2027E','2028E','2030E'],
+[['GMV','-','4.5억','21억','80억','180억','540억'],['Revenue','8.2억','12억','24억','54억','100억','250억'],
+['Take Rate','-','~3%','3%','4%','5%','5%+'],['MAU','22K','38K','62K','150K','350K','1M'],
+['ARPU','-','2.6K','3.2K','5K','8.5K','15K'],['선박','120','180','202','500','1,000','2,500'],
+['LTV/CAC','-','-','5.6x','6x+','8x+','10x+'],['Revenue/Employee','-','-','~9,200만','~1.5억','~2.5억','~5억']]
+),{m:'rev'}):''}
+${footer}`;
+
+if(py()){mk('c1','bar',YR.l,[{l:'커머스',d:[8.2,12,14.76,25,40,80],bg:'#ddd',br:3,sk:'a'},{l:'GMV',d:YR.gmv,bg:'#aaa',br:3,sk:'b'},{l:'Revenue',d:YR.rev,tp:'line',bc:'#111',bw:2,pr:3}],v=>v+'억');
+mk('c2','line',YR.l,[{l:'MAU (K)',d:YR.mau,bc:'#2563eb',fi:true,bg:'rgba(37,99,235,.06)',pr:3}],v=>v+'K');
+}else if(pd()){mk('c1','bar',DY.l,[{l:'신청',d:DY.ap,bg:'#e0e0e0',br:2},{l:'확정',d:DY.cf,tp:'line',bc:'#2563eb',bw:2,pr:2}],fmt);
+mk('c2','bar',DY.l,[{l:'신청건수',d:DY.ct,bg:'rgba(26,26,26,.6)',br:2}]);
+}else{const lb=pw()?WK.l:MO.l;mk('c1','bar',lb,[{l:'자사몰',d:pw()?WK.ja:MO.ja,bg:'#ccc',br:3,sk:'a'},{l:'스마트스토어',d:pw()?WK.sm:MO.sm,bg:'rgba(26,26,26,.6)',br:3,sk:'a'}],fmt,true);
+mk('c2','line',lb,[{l:auL(),d:pw()?WK.wau:MO.mau,bc:'#2563eb',fi:true,bg:'rgba(37,99,235,.06)',pr:2.5}],fmt);
+}}
+
+function rRevenue(el){
+const d=pw()?WK:pm()?MO:null;
+const tRev=d?sm(d.rev):null; const tJa=d?sm(d.ja):null; const tSm=d?sm(d.sm):null;
+const bkFee=Math.round(sm(DY.cf)*.03);
+const lastR=d?d.rev.filter(v=>v!=null).slice(-1)[0]:null;
+const prevR=d&&d.rev.filter(v=>v!=null).length>1?d.rev.filter(v=>v!=null).slice(-2)[0]:null;
+const tAds=d?sm(d.ads):0;
+const f=pw()?FW:FM;
+
+el.innerHTML=`
+<div class="g g6">
+${kpi('커머스 총매출',tRev!=null?fw(tRev):py()?'14.76억':'—','(+VAT)',{m:'commerce',hl:true,ch:chg(lastR,prevR)})}
+${kpi('자사몰',tJa!=null?fw(tJa):'—','',{m:'commerce'})}
+${kpi('스마트스토어',tSm!=null?fw(tSm):'—','',{m:'commerce'})}
+${kpi('예약 수수료',fw(bkFee),'GMV×3% 누적',{m:'booking'})}
+${kpi('광고 매출','미론칭','목표 5.4억',{m:'ad'})}
+${kpi('대회','~3,120만','1회차 예상',{m:'tourn'})}
+</div>
+<div class="g g5">
+${kpi('주문건수(자사)',d?(sm(d.od)||0)+'건':'—','',{m:'cr'})}
+${kpi('ARPPU',d&&d.arppu?fw(av(d.arppu.filter(v=>v!=null))):'—','자사몰',{m:'arppu'})}
+${kpi('AOV',d?fw(tJa/(sm(d.od)||1)):'—','자사몰',{m:'aov'})}
+${kpi('공헌이익',d&&d.contrib?fw(sm(d.contrib)):'—','누적',{m:'burn'})}
+${kpi('ROAS',tAds&&tRev?(tRev/tAds).toFixed(1)+'x':'—','스마트스토어',{m:'roas'})}
+</div>
+<div class="g g53">
+${cd_(pd()?'일별 예약 GMV':pw()?'주간 매출':'월간 매출',`<div class="cw"><canvas id="c3"></canvas></div>`,{m:'rev'})}
+${cd_('구매 퍼널',f.s.map((s,i)=>bar_(s+` (${f.t[i].toLocaleString()})`,i>0?pc(f.t[i]/f.t[0]):'',f.t[i]/f.t[0]*100,i===4?'var(--a)':'var(--t)')).join(''),{m:'cr',r:'GA4 퍼널'})}
+</div>
+${d?cd_('광고 성과',tbl([pw()?'주차':'월','매출','광고비','ROAS','ACOS'],
+d.l.map((l,i)=>{const r=d.rev[i],a=d.ads[i];return[l,r!=null?fw(r):'—',a?fw(a):'-',a&&r?(r/a).toFixed(1)+'x':'-',a&&r?pc(a/r):'-']})),{m:'roas'}):''}
+${footer}`;
+
+if(pd()){mk('c3','bar',DY.l,[{l:'신청',d:DY.ap,bg:'#e0e0e0',br:2},{l:'확정',d:DY.cf,tp:'line',bc:'#2563eb',bw:2,pr:2}],fmt);
+}else if(d){mk('c3','bar',d.l,[{l:'자사몰',d:d.ja,bg:'#ccc',br:3,sk:'a'},{l:'스마트스토어',d:d.sm,bg:'rgba(26,26,26,.6)',br:3,sk:'a'}],fmt,true);}
+}
+
+function rUsers(el){
+const d=pw()?WK:pm()?MO:null;
+const au=pd()?null:pw()?WK.wau:pm()?MO.mau:YR.mau;
+const last=au?au[au.length-1]:null;const prev=au&&au.length>1?au[au.length-2]:null;
+const lastSU=d?d.su[d.su.length-1]:null;
+const totalSU=d?sm(d.su):null;
+const totalChurn=pm()&&MO.churn?sm(MO.churn):null;
+
+el.innerHTML=`
+<div class="g g6">
+${kpi(auL(),last!=null?fmt(last):'—','최신 기간',{m:'mau',hl:true,ch:chg(last,prev)})}
+${kpi('Stickiness','16.5%','DAU/MAU',{m:'dau_mau'})}
+${kpi('신규 가입',lastSU||'—',pw()?'최근 주':'최근 월',{m:'signup'})}
+${kpi('기간 합계',totalSU?totalSU.toLocaleString()+'명':'—','가입 누적',{m:'signup'})}
+${kpi('탈퇴',pm()&&MO.churn?MO.churn[0]?.toLocaleString()+'명':'—','1월',{m:'churn'})}
+${kpi('당일탈퇴율','59.9%','개선 과제',{m:'churn'})}
+</div>
+<div class="g g53">
+${cd_('방문자 구성 추이',d?`<div class="cw"><canvas id="c4"></canvas></div>`:'<p style="color:var(--m);font-size:10px">주간/월간에서 확인</p>',{m:'mau',r:'신규/기존/비회원'})}
+${cd_('Retention 코호트',tbl(['기간','전체','APP','WEB','판정'],[
+['D1','32%','38%','18%','△'],['D7','18%','24%','8%','△'],['D30','11%','15%','4%','△ (15%+ 목표)'],['D90','6.2%','8.5%','2.1%','']]),{m:'ret',r:'GA4 코호트'})}
+</div>
+${d?cd_('가입 · 방문 상세',tbl([pw()?'주차':'월',auL(),'신규방문','기존방문','비회원','회원비율','가입'],
+d.l.map((l,i)=>{const n=d.nw[i]||0,e=d.ex[i]||0,nn=d.non[i]||0;
+return[l,(pw()?d.wau:d.mau)[i]?.toLocaleString()||'—',n,e,nn,pc((n+e)/(n+e+nn||1)),d.su[i]||'—']})),{m:'signup'}):''}
+${pm()?cd_('플랫폼별 사용자 비중',MO.tu.map((u,i)=>`<div style="margin-bottom:6px"><div style="font-size:8px;color:var(--m);margin-bottom:2px">${MO.l[i]}</div><div style="display:flex;gap:2px">${[{l:'AOS',v:u.a,c:'var(--t)'},{l:'iOS',v:u.i,c:'#999'},{l:'WEB',v:u.w,c:'var(--a)'}].map(p=>`<div style="flex:${p.v};height:14px;background:${p.c};opacity:.45;border-radius:2px;position:relative;min-width:12px;overflow:hidden"><span style="position:absolute;top:1px;left:2px;font-size:6px;color:#fff;font-weight:600">${p.l} ${(p.v/1e3).toFixed(1)}K</span></div>`).join('')}</div></div>`).join(''),{m:'mau',r:'월별 총 사용자_RAW'}):''}
+${footer}`;
+
+if(d){mk('c4','bar',d.l,[{l:'비회원',d:d.non,bg:'#e0e0e0',br:2,sk:'a'},{l:'기존',d:d.ex,bg:'rgba(26,26,26,.4)',br:2,sk:'a'},{l:'신규',d:d.nw,bg:'#2563eb',br:2,sk:'a'}],null,true);}
+}
+
+function rEconomics(el){
+const d=pw()?WK:pm()?MO:null;
+const tRev=d?sm(d.rev):null; const au_=d?av(pw()?d.wau:d.mau):null;
+const periods_=pw()?10:pm()?MO.l.filter((_,i)=>MO.rev[i]!=null).length:1;
+const arpu_=au_?Math.round(tRev/au_/periods_):null;
+const f=pw()?FW:FM;
+
+el.innerHTML=`
+<div class="g g6">
+${kpi('ARPU',arpu_?arpu_.toLocaleString()+'원':'—','기간 평균',{m:'arpu',hl:true})}
+${kpi('ARPPU',d&&d.arppu?fw(av(d.arppu.filter(v=>v!=null))):'—','자사몰 결제자',{m:'arppu'})}
+${kpi('LTV (12M)','~18,000원','추정',{m:'ltv',hl:true})}
+${kpi('CAC','~3,200원','Blended',{m:'cac',hl:true})}
+${kpi('LTV/CAC','5.6x','✓ 3:1+ 충족',{m:'ltv_cac',hl:true})}
+${kpi('Payback','~45일','✓ <12M',{m:'cac'})}
+</div>
+<div class="g g6">
+${kpi('CR',d?pc(av(d.cr_pct)):'—','전환/AU',{m:'cr'})}
+${kpi('장바구니 전환율',pw()?pc(av(WK.cart_pct)):'6.01%','',{m:'cr'})}
+${kpi('AOV',d?fw(sm(d.ja)/(sm(d.od)||1)):'—','자사몰',{m:'aov'})}
+${kpi('공헌이익',d&&d.contrib?fw(sm(d.contrib)):'—','누적',{m:'burn'})}
+${kpi('Revenue/직원','~9,200만','26명 기준',{m:'rev_emp'})}
+${kpi('Organic Ratio','~53%','미태그 유입 포함',{m:'organic'})}
+</div>
+<div class="g g2">
+${cd_('Unit Economics 판정표',tbl(['지표','현재','Series A 기준','판정'],[
+['LTV/CAC','5.6x','3:1+','✓ 충족'],['Payback Period','~45일','<12개월','✓ 양호'],
+['Gross Margin','32%','60%+','△ 개선 필요'],['Take Rate','3%','5~15%','△ 확대 전략'],
+['DAU/MAU','16.5%','15~25%','✓ 범위 내'],['D30 Retention','15%','15%+','✓ 경계'],
+['MoM Growth','측정 중','15~20%','측정 필요'],['GMV Retention','측정 필요','80%+','코호트 분석 필요'],
+['NRR','측정 필요','100%+','코호트 분석 필요'],['Burn Multiple','측정 필요','<2x','수익 대비 소각률']]),{m:'ltv_cac'})}
+${cd_('구매 퍼널 (신규 vs 기존)',tbl(['단계','전체','기존','신규','신규비중'],
+f.s.map((s,i)=>[s,f.t[i].toLocaleString(),f.e[i].toLocaleString(),f.n[i].toLocaleString(),pc(f.n[i]/f.t[i])])),{m:'cr',r:'GA4 퍼널'})}
+</div>
+${footer}`;
+}
+
+function rMarketplace(el){
+const tCf=sm(DY.cf),tAp=sm(DY.ap);
+const avgD=Math.round(tCf/DY.l.length);
+const avgN=(sm(DY.ct)/DY.l.length).toFixed(1);
+const density=(sm(DY.ct)/202).toFixed(1);
+
+el.innerHTML=`
+<div class="g g6">
+${kpi('Supply','202척','등록 선박',{m:'vessel',hl:true})}
+${kpi('Demand',avgN+'건/일','예약 신청',{m:'match'})}
+${kpi('Match Rate',pc(tCf/tAp),'전환율',{m:'match',hl:true})}
+${kpi('일평균 GMV',fw(avgD),'확정',{m:'gmv'})}
+${kpi('Demand Density',density+'건/척','월 기준',{m:'density'})}
+${kpi('건당 결제액','160,791원','2.16명/건',{m:'gmv'})}
+</div>
+<div class="g g53">
+${cd_('일별 예약 GMV',`<div class="cw"><canvas id="c5"></canvas></div>`,{m:'gmv',r:'3/6~3/22'})}
+${cd_('시간대별 분포',[
+{t:'09~12시',p:28},{t:'19~21시',p:24},{t:'12~14시',p:16},{t:'14~16시',p:12},
+{t:'21~24시',p:8},{t:'06~09시',p:5},{t:'00~06시',p:4},{t:'16~18시',p:3}
+].map(s=>bar_(s.t,s.p+'%',s.p*3,s.p>=24?'var(--a)':'var(--t)')).join(''),{m:'match',r:'예약봇 로그'})}
+</div>
+<div class="g g2">
+${cd_('Supply-Demand 밸런스',tbl(['지표','현재','목표','판정'],[
+['등록 선박','202척','500척 (2027)','영업 확대'],
+['일 예약 신청','20건','80건 (2027)','성장 필요'],
+['Match Rate','57.6%','70%+','선주앱 개선'],
+['평균 응답시간','~2시간','<30분','자동확정 필요'],
+['GMV Retention','측정 필요','80%+','코호트 분석'],
+['지역 커버리지','5개 권역','전국 8권역','경상·충청 집중']]),{m:'vessel'})}
+${cd_('예약 취소 분석',tbl(['유형','비중','대응'],[
+['업체(오버부킹)','~60%','선주앱 재고 관리'],
+['고객 자발 취소','~25%','취소수수료 정책'],
+['쿠폰 Cancel-Rebook','~15%','UX 개선 완료']]),{m:'match',r:'예약봇 분석'})}
+</div>
+${footer}`;
+
+mk('c5','bar',DY.l,[{l:'신청',d:DY.ap,bg:'#e0e0e0',br:2},{l:'확정',d:DY.cf,tp:'line',bc:'#2563eb',bw:2,pr:2}],fmt);
+}
+
+function rBreakdown(el){
+const d=pw()?WK:pm()?MO:null;
+const commT=d?sm(d.rev):0; const bkFee=Math.round(sm(DY.cf)*.03);
+const adT=0; const tourT=31200000;
+
+el.innerHTML=`
+<div class="g g4">
+${kpi('커머스',fw(commT),'자사몰+스마트스토어',{m:'commerce',hl:true})}
+${kpi('예약 수수료',fw(bkFee),'GMV×3%',{m:'booking',hl:true})}
+${kpi('광고','미론칭','2026 목표 5.4억',{m:'ad'})}
+${kpi('대회','~3,120만','1회차 예상',{m:'tourn'})}
+</div>
+<div class="g g53">
+${cd_(pd()?'일별 예약 GMV':pw()?'주간 커머스':'월간 커머스',d?`<div class="cw"><canvas id="c6"></canvas></div>`:'<p style="color:var(--m);font-size:10px">주간/월간 선택</p>',{m:'commerce'})}
+${cd_('2026 매출 구성 (목표 24억)',[
+{n:'커머스',v:14.76},{n:'광고',v:5.4},{n:'예약 수수료',v:3.75},{n:'대회/기타',v:0.09}
+].map(r=>bar_(r.n,r.v+'억원',r.v/14.76*100,r.n==='예약 수수료'?'var(--a)':'var(--t)')).join(''),{m:'rev',r:'사업계획'})}
+</div>
+<div class="g g2">
+${cd_('수익원별 성장 전략',tbl(['수익원','현재','핵심 전략','2027 목표'],[
+['커머스','~7억/연','카테고리 확장, AOV 증대','25억+'],
+['예약 수수료','~0.6억/연','선박 확대, 전환율 개선','4억+'],
+['광고','미론칭','리스팅/배너/프리미엄 노출','8억+'],
+['대회','~1.5억/연','횟수 확대, 스폰서 다변화','3억+'],
+['멤버십','미론칭','VVIP 구독 모델 (2027)','2억+']]),{m:'take'})}
+${cd_('대회 사업 상세',tbl(['','1회차 (4/25)','연간 (4회)'],[
+['참가비','2,520만 (252명×10만)','1억+'],
+['스폰서','600만 (JS컴퍼니)','3,000만+'],
+['콘텐츠','100만','500만'],
+['커머스 연동','200만','1,000만'],
+['합계','~3,420만','~1.5억']]),{m:'tourn',r:'챔피언십'})}
+</div>
+${footer}`;
+
+if(d&&!pd()){mk('c6','bar',d.l,[{l:'자사몰',d:d.ja,bg:'#ccc',br:3,sk:'a'},{l:'스마트스토어',d:d.sm,bg:'rgba(26,26,26,.6)',br:3,sk:'a'}],fmt,true);}
+else if(pd()){mk('c6','bar',DY.l,[{l:'신청',d:DY.ap,bg:'#e0e0e0',br:2},{l:'확정',d:DY.cf,tp:'line',bc:'#2563eb',bw:2,pr:2}],fmt);}
+}
+
+/* ── NAV & CONTROLS ── */
+function bn(){const n=document.getElementById('nv');
+n.innerHTML=S.map(s=>`<button data-id="${s.id}" class="${s.id===cur?'on':''}">${s.l}</button>`).join('');
+n.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.id;document.getElementById('pt').textContent=S.find(s=>s.id===cur).l;bn();render();cs()});
+document.getElementById('pt').textContent=S.find(s=>s.id===cur).l;}
+
+function bc(){const c=document.getElementById('ctl');
+c.innerHTML=['daily','weekly','monthly','yearly'].map(p=>`<button class="pb ${per===p?'on':''}" data-p="${p}">${{daily:'일간',weekly:'주간',monthly:'월간',yearly:'연간'}[p]}</button>`).join('')+
+`<span style="color:var(--b);font-size:9px;margin:0 2px">|</span><input type="date" class="di" value="2026-01-01"><span style="color:var(--m);font-size:9px">~</span><input type="date" class="di" value="2026-03-31">`;
+c.querySelectorAll('.pb').forEach(b=>b.onclick=()=>{per=b.dataset.p;bc();render()});}
+
+bn();bc();render();
+</script>
+</body>
+</html>
